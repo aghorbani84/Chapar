@@ -619,13 +619,12 @@ pub fn save_request_conn(
         None => None,
     };
 
-    let params_json =
-        serde_json::to_string(&request.params).map_err(|error| error.to_string())?;
+    let params_json = serde_json::to_string(&request.params).map_err(|error| error.to_string())?;
     let headers_json =
         serde_json::to_string(&request.headers).map_err(|error| error.to_string())?;
     let body_json = serde_json::to_string(&request.body).map_err(|error| error.to_string())?;
-    let allowed_secret_ids_json = serde_json::to_string(&request.allowed_secret_ids)
-        .map_err(|error| error.to_string())?;
+    let allowed_secret_ids_json =
+        serde_json::to_string(&request.allowed_secret_ids).map_err(|error| error.to_string())?;
 
     let method = method_to_str(request.method);
     let timeout_ms = request.timeout_ms.map(|value| value as i64);
@@ -839,8 +838,7 @@ pub fn save_history_conn(
     let request_snapshot_json =
         serde_json::to_string(request).map_err(|error| error.to_string())?;
 
-    let response_json =
-        serde_json::to_string(response).map_err(|error| error.to_string())?;
+    let response_json = serde_json::to_string(response).map_err(|error| error.to_string())?;
 
     let status = response.status as i64;
     let latency_ms = response.latency_ms as i64;
@@ -1115,11 +1113,8 @@ mod tests {
             updated_at: String::new(),
         };
 
-        let saved = save_environment_conn(
-            &connection,
-            &SaveEnvironmentPayload { environment },
-        )
-        .unwrap();
+        let saved =
+            save_environment_conn(&connection, &SaveEnvironmentPayload { environment }).unwrap();
 
         assert_eq!(saved.name, "Local");
         assert_eq!(saved.variables.len(), 1);
@@ -1189,19 +1184,15 @@ mod tests {
             updated_at: String::new(),
         };
 
-        let saved_request = save_request_conn(
-            &connection,
-            &SaveRequestPayload { request },
-        )
-        .unwrap();
+        let saved_request =
+            save_request_conn(&connection, &SaveRequestPayload { request }).unwrap();
 
         assert!(!saved_request.id.is_empty());
 
         let all_requests = list_requests_conn(&connection, None).unwrap();
         assert_eq!(all_requests.len(), 1);
 
-        let collection_requests =
-            list_requests_conn(&connection, Some(&collection.id)).unwrap();
+        let collection_requests = list_requests_conn(&connection, Some(&collection.id)).unwrap();
         assert_eq!(collection_requests.len(), 1);
 
         delete_request_conn(&connection, &saved_request.id).unwrap();

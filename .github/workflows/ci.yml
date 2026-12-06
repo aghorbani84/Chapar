@@ -68,12 +68,7 @@ jobs:
 
       - name: Format check
         working-directory: src-tauri
-        run: |
-          if ! cargo fmt --check; then
-            cargo fmt
-            git diff --unified=0 | python3 -c 'import sys; [print(f"::error title=rustfmt::{chunk}") for chunk in sys.stdin.read().replace("%","%25").replace("\n","%0A").split("diff --git ") if chunk.strip()]'
-            exit 1
-          fi
+        run: cargo fmt --check
 
       - name: Clippy
         working-directory: src-tauri

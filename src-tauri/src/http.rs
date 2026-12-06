@@ -418,7 +418,7 @@ pub async fn execute_request(
             &request.id,
             unresolved,
             "failed to read response body or response exceeds maximum size",
-        ))
+        ));
     }
 
     let latency_ms = started.elapsed().as_millis() as u64;
