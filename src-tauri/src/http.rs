@@ -397,15 +397,16 @@ pub async fn execute_request(
     let mut bytes = Vec::new();
     let mut body_error = false;
 
-    while let Some(chunk) = response.chunk().await {
-        match chunk {
-            Ok(chunk) => {
+    loop {
+        match response.chunk().await {
+            Ok(Some(chunk)) => {
                 if bytes.len() + chunk.len() > MAX_RESPONSE_BODY_BYTES {
                     body_error = true;
                     break;
                 }
                 bytes.extend_from_slice(&chunk);
             }
+            Ok(None) => break,
             Err(_) => {
                 body_error = true;
                 break;
