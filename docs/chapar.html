@@ -19,6 +19,19 @@
       padding: 40px 20px;
     }
 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+    }
+
     h1, h2, h3 {
       color: #34d399;
     }
@@ -53,12 +66,15 @@
 </head>
 <body>
   <main>
-    <h1>Chapar</h1>
+    <div class="brand">
+      <img src="../app-icon.png" alt="Chapar icon" />
+      <h1 style="margin: 0;">Chapar v0.2</h1>
+    </div>
 
     <p>
       Chapar is a local-first, security-focused desktop API client built with
-      Tauri v2, Rust, SvelteKit, TypeScript, Tailwind CSS, Monaco Editor, SQLite,
-      and the OS keychain.
+      Tauri 2, Rust, SvelteKit 3, Svelte 5, TypeScript 6, Tailwind CSS 4,
+      Monaco Editor, SQLite, and the OS keychain.
     </p>
 
     <div class="card">
@@ -66,9 +82,8 @@
       <ul>
         <li>HTTP requests are executed only from the Rust backend.</li>
         <li>Secrets are stored in the OS keychain.</li>
-        <li>Secret values are not stored in SQLite.</li>
-        <li>Secret values are not exported.</li>
-        <li>Secret values are not returned to the normal frontend UI.</li>
+        <li>Secret values are never stored in SQLite or exported bundles.</li>
+        <li>Secret values are never returned to the frontend UI.</li>
         <li>Requests using unresolved or unauthorized variables are blocked before sending.</li>
       </ul>
     </div>
@@ -76,55 +91,41 @@
     <div class="card">
       <h2>Features</h2>
       <ul>
-        <li>Collections and saved requests</li>
-        <li>SQLite persistence</li>
-        <li>Environment variables</li>
-        <li>Secret vault backed by OS keychain</li>
-        <li>Secret injection into headers</li>
-        <li>Request execution from Rust using reqwest</li>
-        <li>Response inspector with Monaco Editor</li>
-        <li>Request history</li>
-        <li>Export and import for collections, requests, environments, and secret metadata</li>
+        <li>Collections (create, rename, delete) and request search/duplication</li>
+        <li>Query parameters, headers, JSON/Form/Text/Raw bodies, and per-request options</li>
+        <li>cURL command generator and JSON prettifier</li>
+        <li>Environment variables with global active selector and per-request overrides</li>
+        <li>OS Keychain secret vault &amp; secure injection into headers, params, URLs, and form bodies</li>
+        <li>Response body &amp; response headers inspector powered by Monaco Editor</li>
+        <li>Execution history (up to 200 snapshots) with one-click restore</li>
+        <li>Workspace JSON file export and import</li>
       </ul>
     </div>
 
     <div class="card">
-      <h2>Development</h2>
-      <p>Start the app in development mode:</p>
-      <pre>npm run tauri dev</pre>
-    </div>
-
-    <div class="card">
-      <h2>Final Verification</h2>
-      <p>Run automated checks:</p>
-      <pre>python3 scripts/final_check.py</pre>
+      <h2>Development &amp; Checks</h2>
+      <pre>npm install
+npm run check
+npm run tauri dev</pre>
     </div>
 
     <div class="card">
       <h2>Production Build</h2>
-      <p>Create a production bundle:</p>
-      <pre>./scripts/release.sh</pre>
-
-      <p>Create a faster debug bundle:</p>
-      <pre>./scripts/release.sh -- --debug</pre>
+      <pre>npx tauri icon ./app-icon.png --ios-color "#0a0a0a"
+npm run tauri build</pre>
     </div>
 
     <div class="card warning">
       <h2>Production Secret Commands</h2>
       <p>
-        The diagnostic commands <code>get_secret</code> and <code>store_secret</code>
-        are not exposed to the frontend in production mode.
+        Diagnostic commands <code>get_secret</code> and <code>store_secret</code>
+        are never registered on the Tauri invoke handler.
       </p>
-
-      <p>Secrets are managed through:</p>
+      <p>Secrets are managed strictly through:</p>
       <pre>save_secret
 delete_secret
 secret_exists
 list_secret_metadata</pre>
-
-      <p>
-        Secret values are injected only inside Rust during request execution.
-      </p>
     </div>
   </main>
 </body>

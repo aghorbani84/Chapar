@@ -23,7 +23,7 @@
     let disposed = false;
     let localEditor: MonacoEditor.IStandaloneCodeEditor | null = null;
 
-    import("$lib/monaco/setup").then(({ monaco, setupMonaco }) => {
+    import("#lib/monaco/setup.ts").then(({ monaco, setupMonaco }) => {
       monacoRef = monaco;
       setupMonaco();
 
@@ -31,7 +31,7 @@
         return;
       }
 
-      localEditor = monaco.editor.create(container, {
+      const instance = monaco.editor.create(container, {
         value,
         language,
         theme: "chapar-dark",
@@ -46,19 +46,16 @@
         tabSize: 2
       });
 
-      editor = localEditor;
+      localEditor = instance;
+      editor = instance;
 
-      localEditor.onDidChangeModelContent(() => {
-        if (!localEditor) {
-          return;
-        }
-
+      instance.onDidChangeModelContent(() => {
         if (ignoreNextChange) {
           ignoreNextChange = false;
           return;
         }
 
-        value = localEditor.getValue();
+        value = instance.getValue();
       });
     });
 

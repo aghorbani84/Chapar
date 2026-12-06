@@ -1,6 +1,6 @@
 import { writable } from "svelte/store";
-import { api } from "$lib/services/api";
-import type { HistoryEntry } from "$lib/types/api";
+import { api } from "#lib/services/api.ts";
+import type { HistoryEntry } from "#lib/types/api.ts";
 
 export const historyEntries = writable<HistoryEntry[]>([]);
 export const selectedHistory = writable<HistoryEntry | null>(null);

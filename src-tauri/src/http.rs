@@ -53,6 +53,45 @@ fn error_response(
     }
 }
 
+fn resolve_entry_secret(
+    secret_id: &str,
+    allowed_secret_ids: &[String],
+    secret_cache: &mut HashMap<String, Option<String>>,
+    unresolved: &mut Vec<String>,
+) -> String {
+    let secret_id = secret_id.trim();
+
+    if secret_id.is_empty() {
+        push_unique(unresolved, "secret:".to_string());
+        return String::new();
+    }
+
+    if !allowed_secret_ids
+        .iter()
+        .any(|allowed_id| allowed_id == secret_id)
+    {
+        push_unique(unresolved, format!("unauthorized-secret:{secret_id}"));
+        return String::new();
+    }
+
+    let cached = match secret_cache.get(secret_id) {
+        Some(existing) => existing.clone(),
+        None => {
+            let loaded = crate::vault::get_secret(secret_id).ok();
+            secret_cache.insert(secret_id.to_string(), loaded.clone());
+            loaded
+        }
+    };
+
+    match cached {
+        Some(value) => value,
+        None => {
+            push_unique(unresolved, format!("secret:{secret_id}"));
+            String::new()
+        }
+    }
+}
+
 pub async fn execute_request(
     app: &tauri::AppHandle,
     payload: RequestPayload,
@@ -101,13 +140,21 @@ pub async fn execute_request(
             &mut unresolved,
         );
 
-        let value = replace_text(
-            &parameter.value,
-            &environment,
-            &allowed_secret_ids,
-            &mut secret_cache,
-            &mut unresolved,
-        );
+        let value = match &parameter.secret_id {
+            Some(secret_id) => resolve_entry_secret(
+                secret_id,
+                &allowed_secret_ids,
+                &mut secret_cache,
+                &mut unresolved,
+            ),
+            None => replace_text(
+                &parameter.value,
+                &environment,
+                &allowed_secret_ids,
+                &mut secret_cache,
+                &mut unresolved,
+            ),
+        };
 
         if key.trim().is_empty() {
             continue;
@@ -138,43 +185,12 @@ pub async fn execute_request(
         }
 
         let value = match &header.secret_id {
-            Some(secret_id) => {
-                let secret_id = secret_id.trim();
-
-                if secret_id.is_empty() {
-                    push_unique(&mut unresolved, "secret:".to_string());
-                    String::new()
-                } else if !allowed_secret_ids
-                    .iter()
-                    .any(|allowed_id| allowed_id == secret_id)
-                {
-                    push_unique(
-                        &mut unresolved,
-                        format!("unauthorized-secret:{}", secret_id),
-                    );
-                    String::new()
-                } else {
-                    let cached = match secret_cache.get(secret_id) {
-                        Some(existing) => existing.clone(),
-                        None => {
-                            let loaded = crate::vault::get_secret(secret_id).ok();
-                            secret_cache.insert(secret_id.to_string(), loaded.clone());
-                            loaded
-                        }
-                    };
-
-                    match cached {
-                        Some(value) => value,
-                        None => {
-                            push_unique(
-                                &mut unresolved,
-                                format!("secret:{}", secret_id),
-                            );
-                            String::new()
-                        }
-                    }
-                }
-            }
+            Some(secret_id) => resolve_entry_secret(
+                secret_id,
+                &allowed_secret_ids,
+                &mut secret_cache,
+                &mut unresolved,
+            ),
             None => replace_text(
                 &header.value,
                 &environment,
@@ -210,7 +226,7 @@ pub async fn execute_request(
     }
 
     if !header_map.contains_key(USER_AGENT) {
-        header_map.insert(USER_AGENT, HeaderValue::from_static("Chapar/0.1"));
+        header_map.insert(USER_AGENT, HeaderValue::from_static("Chapar/0.2"));
     }
 
     let mut body_text: Option<String> = None;
@@ -232,13 +248,21 @@ pub async fn execute_request(
                     &mut unresolved,
                 );
 
-                let value = replace_text(
-                    &entry.value,
-                    &environment,
-                    &allowed_secret_ids,
-                    &mut secret_cache,
-                    &mut unresolved,
-                );
+                let value = match &entry.secret_id {
+                    Some(secret_id) => resolve_entry_secret(
+                        secret_id,
+                        &allowed_secret_ids,
+                        &mut secret_cache,
+                        &mut unresolved,
+                    ),
+                    None => replace_text(
+                        &entry.value,
+                        &environment,
+                        &allowed_secret_ids,
+                        &mut secret_cache,
+                        &mut unresolved,
+                    ),
+                };
 
                 if key.trim().is_empty() {
                     continue;

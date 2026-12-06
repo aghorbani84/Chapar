@@ -28,6 +28,7 @@ fn main() {
             commands::environments::get_active_environment_id,
             commands::collections::list_collections,
             commands::collections::create_collection,
+            commands::collections::update_collection,
             commands::collections::delete_collection,
             commands::requests::list_requests,
             commands::requests::save_request,

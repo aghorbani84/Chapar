@@ -1,7 +1,7 @@
 import { writable, get } from "svelte/store";
-import { api } from "$lib/services/api";
-import { newId } from "$lib/utils/id";
-import type { Environment } from "$lib/types/api";
+import { api } from "#lib/services/api.ts";
+import { newId } from "#lib/utils/id.ts";
+import type { Environment } from "#lib/types/api.ts";
 
 export const environments = writable<Environment[]>([]);
 export const activeEnvironmentId = writable<string | null>(null);

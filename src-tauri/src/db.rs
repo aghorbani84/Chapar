@@ -10,7 +10,7 @@ use uuid::Uuid;
 use crate::models::{
     ApiRequest, Collection, CreateCollectionPayload, Environment, EnvironmentVariable,
     ExportBundle, HistoryEntry, HttpMethod, RequestBody, RequestBodyKind, ResponsePayload,
-    SaveEnvironmentPayload, SaveRequestPayload, SecretMetadata,
+    SaveEnvironmentPayload, SaveRequestPayload, SecretMetadata, UpdateCollectionPayload,
 };
 
 const MIGRATION: &str = include_str!("../migrations/001_initial.sql");
@@ -21,8 +21,9 @@ pub fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .app_config_dir()
         .map_err(|error| format!("failed to resolve app config directory: {error}"))?;
 
-    fs::create_dir_all(&dir)
-        .map_err(|error| format!("failed to create config directory {}: {error}", dir.display()))?;
+    fs::create_dir_all(&dir).map_err(|error| {
+        format!("failed to create config directory {}: {error}", dir.display())
+    })?;
 
     Ok(dir.join("chapar.db"))
 }
@@ -79,7 +80,8 @@ pub fn load_enabled_environment_variables(
     let mut variables = HashMap::new();
 
     for row in rows {
-        let (key, value) = row.map_err(|error| format!("failed to read environment row: {error}"))?;
+        let (key, value) =
+            row.map_err(|error| format!("failed to read environment row: {error}"))?;
         variables.insert(key, value);
     }
 
@@ -433,11 +435,36 @@ pub fn create_collection_conn(
         .execute(
             "INSERT INTO collections (id, name, parent_id, position)
              VALUES (?1, ?2, ?3, ?4)",
-            params![id, payload.name, payload.parent_id, position],
+            params![id, payload.name.trim(), payload.parent_id, position],
         )
         .map_err(|error| format!("failed to insert collection: {error}"))?;
 
     get_collection_conn(connection, &id)
+}
+
+pub fn update_collection_conn(
+    connection: &Connection,
+    payload: &UpdateCollectionPayload,
+) -> Result<Collection, String> {
+    if payload.name.trim().is_empty() {
+        return Err("collection name must not be empty".to_string());
+    }
+
+    let existing = get_collection_conn(connection, &payload.id)?;
+    let position = payload.position.unwrap_or(existing.position);
+
+    connection
+        .execute(
+            "UPDATE collections
+             SET name = ?1,
+                 position = ?2,
+                 updated_at = datetime('now')
+             WHERE id = ?3",
+            params![payload.name.trim(), position, payload.id],
+        )
+        .map_err(|error| format!("failed to update collection: {error}"))?;
+
+    get_collection_conn(connection, &payload.id)
 }
 
 pub fn delete_collection_conn(connection: &Connection, id: &str) -> Result<(), String> {
@@ -686,7 +713,6 @@ pub fn delete_request_conn(connection: &Connection, id: &str) -> Result<(), Stri
     Ok(())
 }
 
-
 fn normalize_secret_id(id: &str) -> Result<String, String> {
     let id = id.trim();
 
@@ -698,9 +724,9 @@ fn normalize_secret_id(id: &str) -> Result<String, String> {
         return Err("secret id must be 255 characters or fewer".to_string());
     }
 
-    let allowed = id
-        .chars()
-        .all(|character| character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | ':'));
+    let allowed = id.chars().all(|character| {
+        character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | ':')
+    });
 
     if !allowed {
         return Err(
@@ -805,7 +831,6 @@ pub fn delete_secret_metadata_conn(connection: &Connection, id: &str) -> Result<
 
     Ok(())
 }
-
 
 pub fn save_history_conn(
     connection: &Connection,
@@ -1193,7 +1218,6 @@ mod tests {
         let collections_after_delete = list_collections_conn(&connection).unwrap();
         assert!(collections_after_delete.is_empty());
     }
-
 
     #[test]
     fn secret_metadata_crud() {

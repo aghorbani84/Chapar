@@ -1,6 +1,6 @@
 import { writable, get } from "svelte/store";
-import { api } from "$lib/services/api";
-import type { Collection } from "$lib/types/api";
+import { api } from "#lib/services/api.ts";
+import type { Collection } from "#lib/types/api.ts";
 
 export const collections = writable<Collection[]>([]);
 export const selectedCollectionId = writable<string | null>(null);
@@ -26,11 +26,31 @@ export async function createCollection(name: string): Promise<void> {
   const saved = await api.createCollection({
     name: trimmed,
     parentId: null,
-    position: 0
+    position: get(collections).length
   });
 
   collections.update((list) => [...list, saved]);
   selectedCollectionId.set(saved.id);
+}
+
+export async function renameCollectionById(
+  id: string,
+  name: string
+): Promise<void> {
+  const trimmed = name.trim();
+
+  if (!trimmed) {
+    return;
+  }
+
+  const updated = await api.updateCollection({
+    id,
+    name: trimmed
+  });
+
+  collections.update((list) =>
+    list.map((item) => (item.id === id ? updated : item))
+  );
 }
 
 export async function deleteCollectionById(id: string): Promise<void> {

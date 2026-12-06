@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invokeCommand } from "#lib/tauri.ts";
 import type {
   ApiRequest,
   Collection,
@@ -11,89 +11,94 @@ import type {
   SaveEnvironmentPayload,
   SaveRequestPayload,
   SecretMetadata,
-  StoreSecretPayload
-} from "$lib/types/api";
+  StoreSecretPayload,
+  UpdateCollectionPayload
+} from "#lib/types/api.ts";
 
 export const api = {
   listEnvironments() {
-    return invoke<Environment[]>("list_environments");
+    return invokeCommand<Environment[]>("list_environments");
   },
 
   saveEnvironment(payload: SaveEnvironmentPayload) {
-    return invoke<Environment>("save_environment", { payload });
+    return invokeCommand<Environment>("save_environment", { payload });
   },
 
   deleteEnvironment(id: string) {
-    return invoke<void>("delete_environment", { id });
+    return invokeCommand<void>("delete_environment", { id });
   },
 
   setActiveEnvironment(id: string | null) {
-    return invoke<void>("set_active_environment", { id });
+    return invokeCommand<void>("set_active_environment", { id });
   },
 
   getActiveEnvironmentId() {
-    return invoke<string | null>("get_active_environment_id");
+    return invokeCommand<string | null>("get_active_environment_id");
   },
 
   executeRequest(payload: RequestPayload) {
-    return invoke<ResponsePayload>("execute_request", { payload });
+    return invokeCommand<ResponsePayload>("execute_request", { payload });
   },
 
   listCollections() {
-    return invoke<Collection[]>("list_collections");
+    return invokeCommand<Collection[]>("list_collections");
   },
 
   createCollection(payload: CreateCollectionPayload) {
-    return invoke<Collection>("create_collection", { payload });
+    return invokeCommand<Collection>("create_collection", { payload });
+  },
+
+  updateCollection(payload: UpdateCollectionPayload) {
+    return invokeCommand<Collection>("update_collection", { payload });
   },
 
   deleteCollection(id: string) {
-    return invoke<void>("delete_collection", { id });
+    return invokeCommand<void>("delete_collection", { id });
   },
 
   listRequests(collectionId: string | null) {
-    return invoke<ApiRequest[]>("list_requests", { collectionId });
+    return invokeCommand<ApiRequest[]>("list_requests", { collectionId });
   },
 
   saveRequest(payload: SaveRequestPayload) {
-    return invoke<ApiRequest>("save_request", { payload });
+    return invokeCommand<ApiRequest>("save_request", { payload });
   },
 
   deleteRequest(id: string) {
-    return invoke<void>("delete_request", { id });
+    return invokeCommand<void>("delete_request", { id });
   },
 
   listSecretMetadata() {
-    return invoke<SecretMetadata[]>("list_secret_metadata");
+    return invokeCommand<SecretMetadata[]>("list_secret_metadata");
   },
 
   saveSecret(payload: StoreSecretPayload) {
-    return invoke<SecretMetadata>("save_secret", { payload });
+    return invokeCommand<SecretMetadata>("save_secret", { payload });
   },
 
   deleteSecret(id: string) {
-    return invoke<void>("delete_secret", { id });
+    return invokeCommand<void>("delete_secret", { id });
   },
 
   secretExists(id: string) {
-    return invoke<boolean>("secret_exists", { id });
+    return invokeCommand<boolean>("secret_exists", { id });
   },
 
   listHistory(limit?: number) {
-    return invoke<HistoryEntry[]>("list_history", {
+    return invokeCommand<HistoryEntry[]>("list_history", {
       limit: limit ?? null
     });
   },
 
   clearHistory() {
-    return invoke<void>("clear_history");
+    return invokeCommand<void>("clear_history");
   },
 
   exportData() {
-    return invoke<ExportBundle>("export_data");
+    return invokeCommand<ExportBundle>("export_data");
   },
 
   importData(bundle: ExportBundle) {
-    return invoke<string>("import_data", { bundle });
+    return invokeCommand<string>("import_data", { bundle });
   }
 };

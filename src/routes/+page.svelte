@@ -1,15 +1,15 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import Sidebar from "$lib/components/Sidebar.svelte";
-  import RequestPane from "$lib/components/RequestPane.svelte";
-  import ResponsePane from "$lib/components/ResponsePane.svelte";
-  import EnvironmentsPanel from "$lib/components/EnvironmentsPanel.svelte";
-  import SecretsPanel from "$lib/components/SecretsPanel.svelte";
-  import HistoryPanel from "$lib/components/HistoryPanel.svelte";
-  import DataPanel from "$lib/components/DataPanel.svelte";
-  import { appView } from "$lib/stores/ui";
-  import { loadEnvironments } from "$lib/stores/environments";
-  import { loadSecrets } from "$lib/stores/secrets";
+  import Sidebar from "#lib/components/Sidebar.svelte";
+  import RequestPane from "#lib/components/RequestPane.svelte";
+  import ResponsePane from "#lib/components/ResponsePane.svelte";
+  import EnvironmentsPanel from "#lib/components/EnvironmentsPanel.svelte";
+  import SecretsPanel from "#lib/components/SecretsPanel.svelte";
+  import HistoryPanel from "#lib/components/HistoryPanel.svelte";
+  import DataPanel from "#lib/components/DataPanel.svelte";
+  import { appView } from "#lib/stores/ui.ts";
+  import { loadEnvironments } from "#lib/stores/environments.ts";
+  import { loadSecrets } from "#lib/stores/secrets.ts";
 
   onMount(() => {
     loadEnvironments();

@@ -15,12 +15,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Install Rust stable
         run: |
@@ -42,8 +43,8 @@ jobs:
 
       - name: Install Linux dependencies
         run: |
-          sudo apt update
-          sudo apt install -y \
+          sudo apt-get update
+          sudo apt-get install -y \
             build-essential \
             curl \
             wget \
@@ -61,20 +62,13 @@ jobs:
             libsoup-3.0-dev
 
       - name: Install Node dependencies
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+        run: npm ci
 
-      - name: Prepare Tauri icons and production config
-        run: |
-          python3 scripts/phase9_final.py --skip-checks
+      - name: Sync Tauri icons
+        run: npx tauri icon ./app-icon.png --ios-color "#0a0a0a"
 
       - name: Build Linux bundles
-        run: |
-          npm run tauri build -- --bundles deb,rpm
+        run: npm run tauri build -- --bundles deb,rpm
 
       - name: Create GitHub release and upload assets
         if: github.ref_type == 'tag'

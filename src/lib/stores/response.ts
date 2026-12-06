@@ -1,5 +1,5 @@
 import { writable } from "svelte/store";
-import type { ResponsePayload } from "$lib/types/api";
+import type { ResponsePayload } from "#lib/types/api.ts";
 
 export interface ResponseState {
   busy: boolean;
