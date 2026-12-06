@@ -77,7 +77,12 @@ jobs:
 
       - name: Clippy
         working-directory: src-tauri
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          if ! cargo clippy --all-targets -- -D warnings 2> /tmp/clippy.err; then
+            cat /tmp/clippy.err
+            python3 -c 'msg = open("/tmp/clippy.err").read()[-2500:].replace("%","%25").replace("\n","%0A"); print(f"::error title=clippy::{msg}")'
+            exit 1
+          fi
 
       - name: Test
         working-directory: src-tauri
