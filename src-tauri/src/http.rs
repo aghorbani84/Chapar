@@ -315,20 +315,13 @@ pub async fn execute_request(
 
     let url = match Url::parse(&url_text) {
         Ok(url) => url,
-        Err(_) => {
-            return Ok(error_response(
-                &request.id,
-                unresolved,
-                "invalid URL",
-            ))
-        }
+        Err(_) => return Ok(error_response(&request.id, unresolved, "invalid URL")),
     };
 
     let mut client_builder = Client::builder();
 
     if follow_redirects {
-        client_builder =
-            client_builder.redirect(Policy::limited(max_redirects.unwrap_or(10)));
+        client_builder = client_builder.redirect(Policy::limited(max_redirects.unwrap_or(10)));
     } else {
         client_builder = client_builder.redirect(Policy::none());
     }

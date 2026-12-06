@@ -108,18 +108,11 @@ pub fn list_environments_conn(connection: &Connection) -> Result<Vec<Environment
 }
 
 pub fn get_environment_conn(connection: &Connection, id: &str) -> Result<Environment, String> {
-    let environment_row: Result<(String, String, String, String), rusqlite::Error> =
-        connection.query_row(
+    let environment_row: Result<(String, String, String, String), rusqlite::Error> = connection
+        .query_row(
             "SELECT id, name, created_at, updated_at FROM environments WHERE id = ?1",
             params![id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                ))
-            },
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
         );
 
     let (id, name, created_at, updated_at) = match environment_row {

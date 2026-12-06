@@ -26,10 +26,7 @@ fn resolve_token(
             .any(|allowed_id| allowed_id == secret_id);
 
         if !allowed {
-            push_unique(
-                unresolved,
-                format!("unauthorized-secret:{}", secret_id),
-            );
+            push_unique(unresolved, format!("unauthorized-secret:{secret_id}"));
             return None;
         }
 
@@ -90,9 +87,7 @@ pub fn replace_text(
                 ) {
                     Some(value) => output.push_str(&value),
                     None => {
-                        if token.starts_with("secret:") {
-                            output.push_str("");
-                        } else {
+                        if !token.starts_with("secret:") {
                             output.push_str("{{");
                             output.push_str(token);
                             output.push_str("}}");

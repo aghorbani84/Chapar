@@ -68,7 +68,14 @@ jobs:
 
       - name: Format check
         working-directory: src-tauri
-        run: cargo fmt --check
+        run: |
+          if ! cargo fmt --check; then
+            cargo fmt --check -l | while read -r file; do
+              echo "::error file=$file::rustfmt diff detected in $file"
+            done
+            cargo fmt -- --check --color=never
+            exit 1
+          fi
 
       - name: Clippy
         working-directory: src-tauri
