@@ -70,10 +70,10 @@ jobs:
         working-directory: src-tauri
         run: |
           if ! cargo fmt --check; then
-            cargo fmt --check -l | while read -r file; do
-              echo "::error file=$file::rustfmt diff detected in $file"
+            cargo fmt
+            git status --porcelain | while read -r status file; do
+              echo "::error title=rustfmt::$file: $(git diff --unified=0 "../$file" 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
             done
-            cargo fmt -- --check --color=never
             exit 1
           fi
 
