@@ -497,26 +497,25 @@ pub fn list_requests_conn(
     Ok(requests)
 }
 
+type RequestRow = (
+    String,
+    Option<String>,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    String,
+    Option<i64>,
+    i64,
+    i64,
+    String,
+    String,
+);
+
 pub fn get_request_conn(connection: &Connection, id: &str) -> Result<ApiRequest, String> {
-    let result: Result<
-        (
-            String,
-            Option<String>,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            String,
-            Option<i64>,
-            i64,
-            i64,
-            String,
-            String,
-        ),
-        rusqlite::Error,
-    > = connection.query_row(
+    let result: Result<RequestRow, rusqlite::Error> = connection.query_row(
         "SELECT id, collection_id, name, method, url, params_json, headers_json, body_json,
                 allowed_secret_ids_json, timeout_ms, follow_redirects, position, created_at, updated_at
          FROM requests
