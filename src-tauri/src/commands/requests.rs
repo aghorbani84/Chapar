@@ -14,10 +14,7 @@ pub fn list_requests(
 }
 
 #[tauri::command]
-pub fn save_request(
-    app: AppHandle,
-    payload: SaveRequestPayload,
-) -> Result<ApiRequest, String> {
+pub fn save_request(app: AppHandle, payload: SaveRequestPayload) -> Result<ApiRequest, String> {
     let path = crate::db::db_path(&app)?;
     let connection = crate::db::open_connection(&path)?;
 

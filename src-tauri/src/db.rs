@@ -22,7 +22,10 @@ pub fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| format!("failed to resolve app config directory: {error}"))?;
 
     fs::create_dir_all(&dir).map_err(|error| {
-        format!("failed to create config directory {}: {error}", dir.display())
+        format!(
+            "failed to create config directory {}: {error}",
+            dir.display()
+        )
     })?;
 
     Ok(dir.join("chapar.db"))

@@ -71,9 +71,7 @@ jobs:
         run: |
           if ! cargo fmt --check; then
             cargo fmt
-            git status --porcelain | while read -r status file; do
-              echo "::error title=rustfmt::$file: $(git diff --unified=0 "../$file" 2>/dev/null | tr '\n' ' ' | cut -c1-400)"
-            done
+            git diff --unified=0 | python3 -c 'import sys; [print(f"::error title=rustfmt::{chunk}") for chunk in sys.stdin.read().replace("%","%25").replace("\n","%0A").split("diff --git ") if chunk.strip()]'
             exit 1
           fi
 

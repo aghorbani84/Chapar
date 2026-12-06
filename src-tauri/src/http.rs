@@ -339,7 +339,7 @@ pub async fn execute_request(
                 &request.id,
                 unresolved,
                 "failed to create HTTP client",
-            ))
+            ));
         }
     };
 

@@ -28,10 +28,7 @@ pub fn list_secret_metadata(app: AppHandle) -> Result<Vec<SecretMetadata>, Strin
 }
 
 #[tauri::command]
-pub fn save_secret(
-    app: AppHandle,
-    payload: StoreSecretPayload,
-) -> Result<SecretMetadata, String> {
+pub fn save_secret(app: AppHandle, payload: StoreSecretPayload) -> Result<SecretMetadata, String> {
     crate::vault::store_secret(&payload.id, &payload.value)?;
 
     let label = match payload.label {
