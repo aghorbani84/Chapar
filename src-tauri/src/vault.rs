@@ -18,9 +18,9 @@ fn normalize_id(id: &str) -> Result<String, String> {
         ));
     }
 
-    let allowed = id
-        .chars()
-        .all(|character| character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | ':'));
+    let allowed = id.chars().all(|character| {
+        character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | ':')
+    });
 
     if !allowed {
         return Err(

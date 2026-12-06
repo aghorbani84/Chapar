@@ -1,8 +1,11 @@
 {
   "name": "chapar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev --port 1420 --strictPort",
     "build": "vite build",
@@ -11,20 +14,23 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@lucide/svelte": "1.26.0",
-    "@tauri-apps/api": "2.11.1",
-    "monaco-editor": "0.56.0"
+    "@lucide/svelte": "^1.88.0",
+    "@tauri-apps/api": "^2.13.0",
+    "monaco-editor": "^0.58.0"
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   },
   "devDependencies": {
-    "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "2.70.1",
-    "@sveltejs/vite-plugin-svelte": "7.2.0",
-    "@tailwindcss/vite": "4.3.3",
-    "@tauri-apps/cli": "2.11.4",
-    "svelte": "5.56.7",
-    "svelte-check": "4.7.3",
-    "tailwindcss": "4.3.3",
-    "typescript": "5.9.3",
-    "vite": "8.1.5"
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.0",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1"
   }
 }

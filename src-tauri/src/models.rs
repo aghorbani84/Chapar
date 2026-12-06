@@ -40,6 +40,7 @@ pub struct KeyValueEntry {
     pub key: String,
     pub value: String,
     pub enabled: bool,
+    #[serde(default)]
     pub secret_id: Option<String>,
 }
 

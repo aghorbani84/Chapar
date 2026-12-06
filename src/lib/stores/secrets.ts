@@ -1,6 +1,6 @@
 import { writable } from "svelte/store";
-import { api } from "$lib/services/api";
-import type { SecretMetadata } from "$lib/types/api";
+import { api } from "#lib/services/api.ts";
+import type { SecretMetadata } from "#lib/types/api.ts";
 
 export const secretMetadata = writable<SecretMetadata[]>([]);
 export const secretsError = writable<string | null>(null);

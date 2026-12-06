@@ -2,11 +2,13 @@ use tauri::AppHandle;
 
 use crate::models::{SecretMetadata, StoreSecretPayload};
 
+#[allow(dead_code)]
 #[tauri::command]
 pub fn store_secret(id: String, value: String) -> Result<(), String> {
     crate::vault::store_secret(&id, &value)
 }
 
+#[allow(dead_code)]
 #[tauri::command]
 pub fn get_secret(id: String) -> Result<String, String> {
     crate::vault::get_secret(&id)
@@ -26,10 +28,7 @@ pub fn list_secret_metadata(app: AppHandle) -> Result<Vec<SecretMetadata>, Strin
 }
 
 #[tauri::command]
-pub fn save_secret(
-    app: AppHandle,
-    payload: StoreSecretPayload,
-) -> Result<SecretMetadata, String> {
+pub fn save_secret(app: AppHandle, payload: StoreSecretPayload) -> Result<SecretMetadata, String> {
     crate::vault::store_secret(&payload.id, &payload.value)?;
 
     let label = match payload.label {

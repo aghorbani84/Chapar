@@ -14,21 +14,18 @@ export const TAURI_COMMANDS = {
   saveEnvironment: "save_environment",
   deleteEnvironment: "delete_environment",
   setActiveEnvironment: "set_active_environment",
+  getActiveEnvironmentId: "get_active_environment_id",
 
   listSecretMetadata: "list_secret_metadata",
-  saveSecretMetadata: "save_secret_metadata",
+  saveSecret: "save_secret",
   deleteSecret: "delete_secret",
+  secretExists: "secret_exists",
 
-  /**
-   * Diagnostic/testing only.
-   * Normal UI must not use this command.
-   */
-  getSecret: "get_secret",
+  listHistory: "list_history",
+  clearHistory: "clear_history",
 
-  /**
-   * Diagnostic/testing only.
-   */
-  storeSecret: "store_secret",
+  exportData: "export_data",
+  importData: "import_data",
 
   executeRequest: "execute_request"
 } as const;
